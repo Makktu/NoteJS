@@ -9,7 +9,6 @@
     />
     <title>NoteJS</title>
     <style>
-      :root,
       body[data-theme='darcula'] {
         --bg-app: #2b2b2b;
         --bg-header: #3c3f41;
@@ -269,6 +268,7 @@
       }
 
       /* Tomorrow Night Bright */
+      :root,
       body[data-theme='tomorrow-night-bright'] {
         --bg-app: #000000;
         --bg-header: #1a1a1a;
@@ -434,6 +434,7 @@
       .header {
         display: flex;
         justify-content: space-between;
+        flex-wrap: wrap;
         align-items: center;
         background-color: var(--bg-header);
         padding: 6px 16px;
@@ -450,9 +451,10 @@
 
       .header-left {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 10px;
-        flex-shrink: 0;
+        min-width: 0;
       }
 
       .logo-container {
@@ -486,6 +488,7 @@
       }
 
       .theme-picker select,
+      #language-select,
       .font-size-picker select {
         background-color: var(--bg-control);
         color: var(--text-main);
@@ -503,12 +506,14 @@
       }
 
       .theme-picker select:hover,
+      #language-select:hover,
       .font-size-picker select:hover {
         border-color: var(--btn-primary-hover);
         background-color: var(--bg-control-hover);
       }
 
       .theme-picker select:focus,
+      #language-select:focus,
       .font-size-picker select:focus {
         border-color: var(--btn-primary-bg);
       }
@@ -962,6 +967,32 @@
           border-color 0.2s ease,
           color 0.2s ease;
       }
+      #stdin-panel {
+        margin-top: 10px;
+        color: var(--text-main);
+        font-size: 13px;
+      }
+      #stdin-panel textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 5px;
+        padding: 8px;
+        min-height: 65px;
+        max-height: 30vh;
+        resize: vertical;
+        font: inherit;
+        font-family: Consolas, 'Courier New', monospace;
+        color: var(--text-main);
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+      }
+      .program-output {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        margin-bottom: 0 !important;
+      }
       .console-log {
         color: var(--out-log);
         margin-bottom: 5px;
@@ -1243,7 +1274,7 @@
       }
     </style>
   </head>
-  <body>
+  <body data-theme="tomorrow-night-bright">
     <div class="header">
       <div class="header-left">
         <div class="logo-container">
@@ -1276,13 +1307,18 @@
               <option value="monokai">Monokai</option>
               <option value="nord">Nord</option>
               <option value="solarized">Solarized</option>
-              <option value="tomorrow-night-bright">Tomorrow Night</option>
+              <option value="tomorrow-night-bright" selected>Tomorrow Night</option>
               <option value="ambiance">Ambiance</option>
               <option value="eclipse">Eclipse (Light)</option>
               <option value="idea">IntelliJ (Light)</option>
             </select>
           </div>
         </div>
+        <select id="language-select" title="Programming language" aria-label="Programming language">
+          <option value="javascript">JavaScript</option>
+          <option value="c">C</option>
+          <option value="python">Python</option>
+        </select>
         <div class="file-info-badge" id="file-info-badge" title="Current File">
           <span class="file-icon">📄</span>
           <span class="file-name" id="file-name">untitled.js</span>
@@ -1348,7 +1384,7 @@
     <input
       type="file"
       id="file-input"
-      accept=".js,.mjs,.cjs,.json,.ts,.txt,text/javascript,text/plain"
+      accept=".js,.mjs,.cjs,.c,.h,.py,.pyw,.json,.ts,.txt,text/javascript,text/plain"
       style="display: none"
     />
     <div class="container">
@@ -1386,6 +1422,10 @@
       <div class="output-area">
         <h2>Output</h2>
         <div id="output"></div>
+        <div id="stdin-panel" hidden>
+          <label for="stdin">Standard input (stdin)</label>
+          <textarea id="stdin" rows="3" spellcheck="false" placeholder="Enter input before running"></textarea>
+        </div>
         <div class="font-size-picker">
           <select id="output-font-size">
             <option value="12">12px</option>
@@ -1410,13 +1450,13 @@
         </div>
         <div class="modal-body">
           <p>
-            NoteJS is a simple, in-browser JavaScript editor and runner. The app
+            NoteJS is a simple, in-browser JavaScript, C and Python editor and runner. The app
             is made entirely in vanilla JavaScript, HTML, and CSS - all
             contained in a single file.
           </p>
           <p>
             It provides a basic, uncluttered interface for writing and executing
-            JavaScript code. Features include full-app cohesive themes
+            JavaScript, C and Python code. Features include full-app cohesive themes
             (including Night Owl, Darcula, Material, Dracula, Monokai, Nord,
             Solarized, Tomorrow Night, Ambiance, Eclipse, and IntelliJ), syntax
             highlighting, intelligent code completion, smart live auto-indentation,
@@ -1459,6 +1499,8 @@
     <!-- Load CodeMirror library and addons -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/codemirror.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/clike/clike.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/mode/python/python.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/edit/closebrackets.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/edit/matchbrackets.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.12/addon/hint/show-hint.min.js"></script>
@@ -1535,6 +1577,45 @@ console.log(doubled);
 // console.error("This is an error message");
 // throw new Error("Custom error");`;
 
+      const initialCCode = `#include <stdio.h>
+
+int main(void) {
+  printf("Hello, world!\\n");
+
+  // Example: Try calculating something
+  int sum = 5 + 10;
+  printf("Sum: %d\\n", sum);
+  return 0;
+}`;
+      const initialPythonCode = `# Your code here
+print("Hello, world!")
+
+# Example: Try calculating something
+def add(a, b):
+    return a + b
+
+print(add(5, 10))
+
+# Example: Working with lists
+numbers = [1, 2, 3, 4, 5]
+print([n * 2 for n in numbers])`;
+      const languages = {
+        javascript: { extension: '.js', mode: 'javascript', starter: initialCode, indent: 2,
+          fileType: { description: 'JavaScript File', accept: { 'text/javascript': ['.js', '.mjs', '.cjs'] } } },
+        c: { extension: '.c', mode: 'text/x-csrc', starter: initialCCode, indent: 2,
+          fileType: { description: 'C Source File', accept: { 'text/plain': ['.c', '.h'] } } },
+        python: { extension: '.py', mode: 'python', starter: initialPythonCode, indent: 4,
+          fileType: { description: 'Python File', accept: { 'text/plain': ['.py', '.pyw'] } } },
+      };
+      const languageSelect = document.getElementById('language-select');
+      const stdinPanel = document.getElementById('stdin-panel');
+      const stdinInput = document.getElementById('stdin');
+      const savedLanguage = localStorage.getItem('notejs-language');
+      let language = Object.hasOwn(languages, savedLanguage) ? savedLanguage : 'javascript';
+      const drafts = {};
+      let loadingDocument = false;
+      let fileBusy = false;
+
       const outputDiv = document.getElementById('output');
       const runBtn = document.getElementById('run');
       const clearBtn = document.getElementById('clear');
@@ -1556,7 +1637,7 @@ console.log(doubled);
 
       let currentFileHandle = null;
       let currentFileName = null;
-      let lastSavedContent = initialCode;
+      let lastSavedContent = languages[language].starter;
       let isDirty = false;
       let isAutosaveEnabled = true;
       let autosaveTimer = null;
@@ -1602,6 +1683,88 @@ console.log(doubled);
         } else {
           const fallback = document.getElementById('fallbackEditor');
           if (fallback) fallback.value = code;
+        }
+      }
+
+      function updateLanguageUI() {
+        languageSelect.value = language;
+        stdinPanel.hidden = language === 'javascript';
+        stdinInput.placeholder = language === 'python' ? 'Enter input for input() or sys.stdin before running' : 'Enter input for scanf, getchar, etc. before running';
+        if (editor && editor.setOption) {
+          if (editor.state.completionActive) editor.state.completionActive.close();
+          editor.setOption('mode', languages[language].mode);
+          editor.setOption('indentUnit', languages[language].indent);
+          editor.setOption('tabSize', languages[language].indent);
+        }
+        try { localStorage.setItem('notejs-language', language); } catch (e) {}
+      }
+
+      function switchLanguage(nextLanguage) {
+        if (nextLanguage === language) return;
+        stopWorkerRun();
+        clearTimeout(autosaveTimer);
+        drafts[language] = {
+          code: getEditorContent(), handle: currentFileHandle,
+          name: currentFileName, saved: lastSavedContent, dirty: isDirty,
+          history: editor.getHistory?.(), cursor: editor.getCursor?.(),
+          stdin: stdinInput.value,
+        };
+        language = nextLanguage;
+        const draft = drafts[language];
+        delete drafts[language];
+        currentFileHandle = draft?.handle || null;
+        currentFileName = draft?.name || null;
+        lastSavedContent = draft ? draft.saved : languages[language].starter;
+        updateLanguageUI();
+        stdinInput.value = draft?.stdin || '';
+        loadingDocument = true;
+        setEditorContent(draft ? draft.code : lastSavedContent);
+        if (editor.clearHistory) {
+          editor.clearHistory();
+          if (draft?.history) editor.setHistory(draft.history);
+          if (draft?.cursor) editor.setCursor(draft.cursor);
+        }
+        loadingDocument = false;
+        setDirtyState(draft?.dirty || false);
+        updateStatusText(isDirty ? 'Unsaved' : '');
+        outputDiv.innerHTML = '';
+        if (isDirty && currentFileHandle && isAutosaveEnabled) handleCodeChange();
+      }
+
+      function languageForFile(name) {
+        if (/\.(c|h)$/i.test(name)) return 'c';
+        if (/\.(py|pyw)$/i.test(name)) return 'python';
+        if (/\.(js|mjs|cjs|jsx|ts|json)$/i.test(name)) return 'javascript';
+        return language;
+      }
+
+      function loadFileContent(file, content, handle) {
+        const nextLanguage = languageForFile(file.name);
+        if (nextLanguage !== language && drafts[nextLanguage]?.dirty &&
+            !confirm('Replace the unsaved ' + nextLanguage + ' draft with this file?')) return false;
+        switchLanguage(nextLanguage);
+        stopWorkerRun();
+        clearTimeout(autosaveTimer);
+        currentFileHandle = handle;
+        currentFileName = file.name;
+        lastSavedContent = content;
+        loadingDocument = true;
+        setEditorContent(content);
+        editor.clearHistory?.();
+        loadingDocument = false;
+        setDirtyState(false);
+        outputDiv.innerHTML = '';
+        return true;
+      }
+
+      async function withFileOperation(operation) {
+        if (fileBusy) return false;
+        fileBusy = true;
+        languageSelect.disabled = true;
+        try { return await operation(); }
+        finally {
+          fileBusy = false;
+          languageSelect.disabled = false;
         }
       }
 
@@ -1730,7 +1893,8 @@ console.log(doubled);
         return result.join('\n');
       }
 
-      function formatCode() {
+      let cFormatter;
+      async function formatCode() {
         const code = getEditorContent();
         if (!code || code.trim() === '') {
           showToast('Editor is empty', 'info');
@@ -1738,7 +1902,25 @@ console.log(doubled);
         }
 
         let formatted = '';
-        if (typeof js_beautify === 'function') {
+        if (language === 'python') {
+          formatted = await startWorkerOperation('format', code);
+          if (language !== 'python' || getEditorContent() !== code) return;
+        } else if (language === 'c') {
+          try {
+            if (!cFormatter) {
+              showToast('Loading C formatter…', 'info');
+              cFormatter = import('https://cdn.jsdelivr.net/npm/@wasm-fmt/clang-format@23.1.7/clang-format-web.js')
+                .then(async (module) => { await module.default(); return module.format; })
+                .catch((error) => { cFormatter = null; throw error; });
+            }
+            const format = await cFormatter;
+            if (language !== 'c' || getEditorContent() !== code) return;
+            formatted = format(code, 'main.c', 'LLVM');
+          } catch (error) {
+            showToast('Unable to load or run the C formatter: ' + error.message, 'error');
+            return;
+          }
+        } else if (typeof js_beautify === 'function') {
           try {
             formatted = js_beautify(code, {
               indent_size: 2,
@@ -1768,7 +1950,7 @@ console.log(doubled);
         }
 
         if (formatted) {
-          if (editor && typeof editor.getValue === 'function') {
+          if (editor && typeof editor.getCursor === 'function') {
             const cursor = editor.getCursor();
             editor.setValue(formatted);
             editor.setCursor(
@@ -1789,7 +1971,7 @@ console.log(doubled);
         if (dirtyIndicatorEl) {
           dirtyIndicatorEl.classList.toggle('active', dirty);
         }
-        const name = currentFileName || 'untitled.js';
+        const name = currentFileName || `untitled${languages[language].extension}`;
         if (fileNameEl) {
           fileNameEl.textContent = name;
         }
@@ -1805,12 +1987,13 @@ console.log(doubled);
       }
 
       function handleCodeChange() {
+        if (loadingDocument) return;
         const code = getEditorContent();
         const dirty = code !== lastSavedContent;
         setDirtyState(dirty);
 
         try {
-          localStorage.setItem('notejs-editor-draft', code);
+          localStorage.setItem(language === 'javascript' ? 'notejs-editor-draft' : `notejs-${language}-draft`, code);
         } catch (e) {}
 
         if (dirty) {
@@ -1828,7 +2011,17 @@ console.log(doubled);
         }
       }
 
-      async function triggerAutosave() {
+      function triggerAutosave() {
+        if (fileBusy) {
+          if (isDirty && currentFileHandle && isAutosaveEnabled) {
+            clearTimeout(autosaveTimer);
+            autosaveTimer = setTimeout(triggerAutosave, 1000);
+          }
+          return;
+        }
+        return withFileOperation(autosaveFile);
+      }
+      async function autosaveFile() {
         if (!currentFileHandle || !isAutosaveEnabled || !isDirty) return;
         try {
           updateStatusText('Autosaving...');
@@ -1837,7 +2030,7 @@ console.log(doubled);
           await writable.write(code);
           await writable.close();
           lastSavedContent = code;
-          setDirtyState(false);
+          setDirtyState(getEditorContent() !== code);
           const timeStr = new Date().toLocaleTimeString([], {
             hour: '2-digit',
             minute: '2-digit',
@@ -1856,7 +2049,8 @@ console.log(doubled);
         }
       }
 
-      async function saveFile() {
+      function saveFile() { return withFileOperation(saveCurrentFile); }
+      async function saveCurrentFile() {
         if (currentFileHandle) {
           try {
             updateStatusText('Saving...');
@@ -1880,7 +2074,7 @@ console.log(doubled);
             await writable.write(code);
             await writable.close();
             lastSavedContent = code;
-            setDirtyState(false);
+            setDirtyState(getEditorContent() !== code);
             const timeStr = new Date().toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -1897,7 +2091,7 @@ console.log(doubled);
               err.name === 'NotAllowedError' ||
               err.name === 'NotFoundError'
             ) {
-              return await saveFileAs();
+              return await saveFileAsInternal();
             }
             showToast(
               'Error saving file: ' + (err.message || 'Unknown error'),
@@ -1906,30 +2100,20 @@ console.log(doubled);
             return false;
           }
         } else {
-          return await saveFileAs();
+          return await saveFileAsInternal();
         }
       }
 
-      async function saveFileAs() {
+      function saveFileAs() { return withFileOperation(saveFileAsInternal); }
+      async function saveFileAsInternal() {
         const code = getEditorContent();
         if ('showSaveFilePicker' in window) {
           try {
-            const suggestedName = currentFileName || 'script.js';
+            const suggestedName = currentFileName || `script${languages[language].extension}`;
             const handle = await window.showSaveFilePicker({
               suggestedName: suggestedName,
               types: [
-                {
-                  description: 'JavaScript File',
-                  accept: {
-                    'text/javascript': ['.js', '.mjs', '.cjs'],
-                  },
-                },
-                {
-                  description: 'All Files',
-                  accept: {
-                    '*/*': ['.*'],
-                  },
-                },
+                languages[language].fileType,
               ],
             });
             if (!handle) return false;
@@ -1940,7 +2124,7 @@ console.log(doubled);
             currentFileHandle = handle;
             currentFileName = handle.name;
             lastSavedContent = code;
-            setDirtyState(false);
+            setDirtyState(getEditorContent() !== code);
             const timeStr = new Date().toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -1963,7 +2147,7 @@ console.log(doubled);
         } else {
           // Fallback for browsers without File System Access API
           try {
-            const defaultName = currentFileName || 'script.js';
+            const defaultName = currentFileName || `script${languages[language].extension}`;
             const userChosen = prompt(
               'Enter file name to save as:',
               defaultName,
@@ -1972,9 +2156,9 @@ console.log(doubled);
             const finalName = userChosen.trim() || defaultName;
             const fileName = finalName.includes('.')
               ? finalName
-              : `${finalName}.js`;
+              : `${finalName}${languages[language].extension}`;
             const blob = new Blob([code], {
-              type: 'text/javascript;charset=utf-8',
+              type: language === 'javascript' ? 'text/javascript;charset=utf-8' : 'text/plain;charset=utf-8',
             });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1987,7 +2171,7 @@ console.log(doubled);
 
             currentFileName = fileName;
             lastSavedContent = code;
-            setDirtyState(false);
+            setDirtyState(getEditorContent() !== code);
             const timeStr = new Date().toLocaleTimeString([], {
               hour: '2-digit',
               minute: '2-digit',
@@ -2005,10 +2189,11 @@ console.log(doubled);
         }
       }
 
-      async function openFile() {
+      function openFile() { return withFileOperation(openFileInternal); }
+      async function openFileInternal() {
         if (isDirty) {
           const proceed = confirm(
-            'You have unsaved changes. Do you want to open another file and discard them?',
+            'You have unsaved changes. Continue opening another file?',
           );
           if (!proceed) return;
         }
@@ -2018,10 +2203,14 @@ console.log(doubled);
             const [handle] = await window.showOpenFilePicker({
               types: [
                 {
-                  description: 'JavaScript & Text Files',
+                  description: 'Source & Text Files',
                   accept: {
                     'text/javascript': ['.js', '.mjs', '.cjs'],
                     'text/plain': [
+                      '.c',
+                      '.h',
+                      '.py',
+                      '.pyw',
                       '.txt',
                       '.json',
                       '.ts',
@@ -2031,23 +2220,13 @@ console.log(doubled);
                     ],
                   },
                 },
-                {
-                  description: 'All Files',
-                  accept: {
-                    '*/*': ['.*'],
-                  },
-                },
               ],
               multiple: false,
             });
             if (!handle) return;
             const file = await handle.getFile();
             const content = await file.text();
-            currentFileHandle = handle;
-            currentFileName = file.name;
-            setEditorContent(content);
-            lastSavedContent = content;
-            setDirtyState(false);
+            if (!loadFileContent(file, content, handle)) return;
             updateStatusText('Opened');
             showToast(`Opened ${file.name}`, 'success');
             if (isAutosaveEnabled) {
@@ -2070,16 +2249,23 @@ console.log(doubled);
       }
 
       function newFile() {
+        if (fileBusy) return;
         if (isDirty) {
           const proceed = confirm(
             'You have unsaved changes. Do you want to create a new file and discard them?',
           );
           if (!proceed) return;
         }
+        stopWorkerRun();
+        clearTimeout(autosaveTimer);
         currentFileHandle = null;
         currentFileName = null;
-        setEditorContent(initialCode);
-        lastSavedContent = initialCode;
+        lastSavedContent = languages[language].starter;
+        loadingDocument = true;
+        setEditorContent(lastSavedContent);
+        editor.clearHistory?.();
+        loadingDocument = false;
+        outputDiv.innerHTML = '';
         setDirtyState(false);
         updateStatusText('');
         showToast('Created new file', 'info');
@@ -2127,6 +2313,8 @@ console.log(doubled);
 
       // Custom hint function that combines JavaScript keywords with user-defined symbols
       function customHint(editor, options) {
+        if (language === 'c') return cHint(editor);
+        if (language === 'python') return pythonHint(editor);
         // Get the default JavaScript hints
         const defaultHints = CodeMirror.hint.javascript(editor, options);
 
@@ -2157,6 +2345,55 @@ console.log(doubled);
         return defaultHints;
       }
 
+      const cBuiltins = (`auto break case char const continue default do double else enum extern float for goto if inline int long register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while _Alignas _Alignof _Atomic _Bool _Generic _Noreturn _Static_assert _Thread_local bool true false NULL EOF size_t FILE int8_t int16_t int32_t int64_t uint8_t uint16_t uint32_t uint64_t printf fprintf snprintf sprintf scanf sscanf fscanf puts putchar getchar fgets fputs fopen fclose fread fwrite fflush perror malloc calloc realloc free exit abort atoi atof strtol strtod rand srand qsort bsearch memcpy memmove memset memcmp strlen strcpy strncpy strcat strcmp strchr strstr sqrt pow sin cos tan log exp fabs floor ceil abs time clock assert main`).split(/\s+/);
+
+      function cHint(cm) {
+        const cursor = cm.getCursor();
+        const line = cm.getLine(cursor.line);
+        const prefix = line.slice(0, cursor.ch).match(/[a-zA-Z_][a-zA-Z_0-9]*$/)?.[0] || '';
+        const code = cm.getValue();
+        const symbols = new Set();
+        const declarations = /\b(?:char|short|int|long|float|double|void|bool|size_t|\w+_t|struct\s+\w+|enum\s+\w+)\s+\**\s*([a-zA-Z_]\w*)|^\s*#\s*define\s+([a-zA-Z_]\w*)/gm;
+        for (const match of code.matchAll(declarations)) symbols.add(match[1] || match[2]);
+        const list = cBuiltins.filter(word => word.startsWith(prefix) && word !== prefix);
+        for (const symbol of symbols) {
+          if (symbol.startsWith(prefix) && symbol !== prefix && !cBuiltins.includes(symbol)) {
+            list.push({ text: symbol, displayText: symbol, className: 'user-defined-hint' });
+          }
+        }
+        return { list, from: CodeMirror.Pos(cursor.line, cursor.ch - prefix.length), to: cursor };
+      }
+
+      const pythonBuiltins = (`False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case type abs all any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__ Exception BaseException ValueError TypeError NameError IndexError KeyError RuntimeError ZeroDivisionError FileNotFoundError EOFError ImportError AssertionError StopIteration`.split(/\s+/));
+
+      function pythonHint(cm) {
+        const cursor = cm.getCursor();
+        const prefix = cm.getLine(cursor.line).slice(0, cursor.ch).match(/[a-zA-Z_]\w*$/)?.[0] || '';
+        const symbols = new Set();
+        const code = cm.getValue();
+        const declarations = /\b(?:def|class)\s+([a-zA-Z_]\w*)|\b([a-zA-Z_]\w*)\s*(?::[^=,()\n]+)?=(?!=)|\bfor\s+([a-zA-Z_]\w*)\s+in\b|\bas\s+([a-zA-Z_]\w*)/g;
+        for (const match of code.matchAll(declarations)) symbols.add(match[1] || match[2] || match[3] || match[4]);
+        for (const match of code.matchAll(/(?:^|\n)\s*(?:from\s+[\w.]+\s+)?import\s+([^\n#]+)/g)) {
+          for (const name of match[1].split(',')) {
+            const importedName = name.trim().match(/\bas\s+(\w+)$|^([a-zA-Z_]\w*)/);
+            if (importedName) symbols.add(importedName[1] || importedName[2]);
+          }
+        }
+        for (const match of code.matchAll(/\bdef\s+\w+\s*\(([^()]*)\)/g)) {
+          for (const parameter of match[1].split(',')) {
+            const parameterName = parameter.trim().match(/^\**([a-zA-Z_]\w*)/);
+            if (parameterName) symbols.add(parameterName[1]);
+          }
+        }
+        const list = [...new Set(pythonBuiltins)].filter(word => word.startsWith(prefix) && word !== prefix);
+        for (const symbol of symbols) {
+          if (symbol.startsWith(prefix) && symbol !== prefix && !pythonBuiltins.includes(symbol)) {
+            list.push({ text: symbol, displayText: symbol, className: 'user-defined-hint' });
+          }
+        }
+        return { list, from: CodeMirror.Pos(cursor.line, cursor.ch - prefix.length), to: cursor };
+      }
+
       // Function to check if we should show hints based on context
       function shouldShowHints(cm) {
         // Check if autocomplete is enabled
@@ -2171,7 +2408,7 @@ console.log(doubled);
         const nextChar = line.charAt(cursor.ch) || '';
 
         // Don't show hints in comments
-        if (token.type === 'comment') return false;
+        if (token.type === 'comment' || (language !== 'javascript' && /string/.test(token.type || ''))) return false;
 
         // Don't show hints if the token is empty or just whitespace
         if (token.string.trim() === '') return false;
@@ -2205,9 +2442,11 @@ console.log(doubled);
         return true;
       }
 
+      const defaultTheme = 'tomorrow-night-bright';
+
       // Helper function to apply theme across the entire app
       function applyTheme(themeName) {
-        const effectiveTheme = themeName || 'darcula';
+        const effectiveTheme = themeName || defaultTheme;
         document.body.setAttribute('data-theme', effectiveTheme);
 
         if (editor && typeof editor.setOption === 'function') {
@@ -2225,7 +2464,7 @@ console.log(doubled);
       }
 
       // Read saved theme before editor initialization
-      const savedTheme = localStorage.getItem('notejs-theme') || 'darcula';
+      const savedTheme = localStorage.getItem('notejs-theme') || defaultTheme;
       applyTheme(savedTheme);
 
       // Smart Enter handler for live auto-indentation and brace/bracket expansion
@@ -2271,16 +2510,16 @@ console.log(doubled);
       // Initialize CodeMirror editor
       try {
         editor = CodeMirror(document.getElementById('editor'), {
-          value: initialCode,
-          mode: 'javascript',
+          value: lastSavedContent,
+          mode: languages[language].mode,
           theme: savedTheme,
           lineNumbers: true,
           smartIndent: true,
           electricChars: true,
           autoCloseBrackets: true,
           matchBrackets: true,
-          indentUnit: 2,
-          tabSize: 2,
+          indentUnit: languages[language].indent,
+          tabSize: languages[language].indent,
           indentWithTabs: false,
           lineWrapping: true,
           // number below adjusts wrap width (in characters)
@@ -2347,7 +2586,7 @@ console.log(doubled);
                   });
                 } else {
                   // Just insert a soft tab
-                  cm.replaceSelection('  ', 'end');
+                  cm.replaceSelection(' '.repeat(languages[language].indent), 'end');
                 }
               }
             },
@@ -2425,7 +2664,7 @@ console.log(doubled);
         const textarea = document.createElement('textarea');
         textarea.id = 'fallbackEditor';
         textarea.spellcheck = false;
-        textarea.value = initialCode;
+        textarea.value = lastSavedContent;
         editorDiv.appendChild(textarea);
 
         // Set the editor reference to the textarea
@@ -2451,26 +2690,29 @@ console.log(doubled);
 
             const start = e.target.selectionStart;
             const end = e.target.selectionEnd;
+            const indentSize = languages[language].indent;
+            const softTab = ' '.repeat(indentSize);
 
             if (e.shiftKey) {
               // Outdent
               const val = e.target.value;
               const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-              if (val.substring(lineStart, lineStart + 2) === '  ') {
+              if (val.substring(lineStart, lineStart + indentSize) === softTab) {
                 e.target.value =
-                  val.substring(0, lineStart) + val.substring(lineStart + 2);
-                e.target.selectionStart = Math.max(lineStart, start - 2);
-                e.target.selectionEnd = Math.max(lineStart, end - 2);
+                  val.substring(0, lineStart) + val.substring(lineStart + indentSize);
+                e.target.selectionStart = Math.max(lineStart, start - indentSize);
+                e.target.selectionEnd = Math.max(lineStart, end - indentSize);
               }
             } else {
               // Insert soft tab
               e.target.value =
                 e.target.value.substring(0, start) +
-                '  ' +
+                softTab +
                 e.target.value.substring(end);
-              e.target.selectionStart = e.target.selectionEnd = start + 2;
+              e.target.selectionStart = e.target.selectionEnd = start + indentSize;
             }
-          } else if (e.key === 'Enter') {
+            handleCodeChange();
+          } else if (e.key === 'Enter' && !isCtrlOrCmd) {
             e.preventDefault();
             const start = e.target.selectionStart;
             const end = e.target.selectionEnd;
@@ -2481,9 +2723,10 @@ console.log(doubled);
             let indent = indentMatch ? indentMatch[0] : '';
             const charBefore = val.charAt(start - 1);
             const charAfter = val.charAt(start);
+            const softTab = ' '.repeat(languages[language].indent);
 
             if (charBefore === '{' && charAfter === '}') {
-              const newIndent = indent + '  ';
+              const newIndent = indent + softTab;
               e.target.value =
                 val.substring(0, start) +
                 '\n' +
@@ -2497,15 +2740,17 @@ console.log(doubled);
               if (
                 charBefore === '{' ||
                 charBefore === '(' ||
-                charBefore === '['
+                charBefore === '[' ||
+                (language === 'python' && currentLine.trimEnd().endsWith(':'))
               ) {
-                indent += '  ';
+                indent += softTab;
               }
               e.target.value =
                 val.substring(0, start) + '\n' + indent + val.substring(end);
               e.target.selectionStart = e.target.selectionEnd =
                 start + 1 + indent.length;
             }
+            handleCodeChange();
           } else if (isCtrlOrCmd && e.key === 'Enter') {
             runCode();
             e.preventDefault();
@@ -2724,7 +2969,417 @@ console.log(doubled);
         outputDiv.appendChild(errorDiv);
       }
 
+      function createWorkerOutput(send) {
+        let outputBytes = 0;
+        let pending = [];
+        let pendingLength = 0;
+        let lastFlush = performance.now();
+        const flush = () => {
+          if (pending.length) send('output', { chunks: pending });
+          pending = [];
+          pendingLength = 0;
+          lastFlush = performance.now();
+        };
+        const decoders = { log: new TextDecoder(), error: new TextDecoder() };
+        const write = (stream, bytes) => {
+          const text = bytes ? decoders[stream].decode(bytes, { stream: true }) : decoders[stream].decode();
+          if (bytes) outputBytes += bytes.byteLength;
+          if (outputBytes > 256 * 1024) {
+            flush();
+            throw new Error('Program exceeded the 256 KB output limit.');
+          }
+          if (!text) return;
+          const previous = pending[pending.length - 1];
+          if (previous?.stream === stream) previous.text += text;
+          else pending.push({ stream, text });
+          pendingLength += text.length;
+          if (pendingLength >= 4096 || performance.now() - lastFlush > 50) flush();
+        };
+        return { write, flush, get hasOutput() { return outputBytes > 0; } };
+      }
+
+      // C is compiled and executed in a worker so a looping program cannot block the editor.
+      // The compiler and WASI host are fetched lazily as static assets; source and input stay here.
+      function cWorkerMain() {
+        let toolchain;
+        let wasiHost;
+        const send = (type, data = {}) => self.postMessage({ type, ...data });
+        self.onmessage = async ({ data: { code, input } }) => {
+          let phase = 'loading';
+          let diagnostics = '';
+          try {
+            toolchain ||= await import('https://cdn.jsdelivr.net/npm/@yowasp/clang@21.1.4-3/gen/bundle.js');
+            wasiHost ||= await import('https://cdn.jsdelivr.net/npm/@bjorn3/browser_wasi_shim@0.3.0/dist/index.js');
+            phase = 'compiling';
+            send('compiling');
+            const collect = () => {
+              const decoder = new TextDecoder();
+              return (bytes) => {
+                diagnostics += bytes === null ? decoder.decode() : decoder.decode(bytes, { stream: true });
+              };
+            };
+            const files = await toolchain.runClang([
+              'clang', '-std=c17', '-O0', '-Wall', '-Wextra', '-fno-color-diagnostics',
+              'main.c', '-lm', '-o', 'main.wasm',
+            ], { 'main.c': code }, { stdout: collect(), stderr: collect() });
+            if (diagnostics) send('diagnostics', { text: diagnostics });
+            diagnostics = '';
+            if (!files['main.wasm']) throw new Error('The compiler produced no executable.');
+            phase = 'running';
+            send('running');
+            const { WASI, File, OpenFile, ConsoleStdout } = wasiHost;
+            const { write, flush } = createWorkerOutput(send);
+            const wasi = new WASI(['main'], [], [
+              new OpenFile(new File(new TextEncoder().encode(input))),
+              new ConsoleStdout(bytes => write('log', bytes)),
+              new ConsoleStdout(bytes => write('error', bytes)),
+            ]);
+            const { instance } = await WebAssembly.instantiate(files['main.wasm'], {
+              wasi_snapshot_preview1: wasi.wasiImport,
+            });
+            let exitCode;
+            try {
+              exitCode = wasi.start(instance);
+            } finally {
+              write('log', null);
+              write('error', null);
+              flush();
+            }
+            send('done', { exitCode });
+          } catch (error) {
+            if (diagnostics) send('diagnostics', { text: diagnostics });
+            send('failed', { phase, text: error.message || String(error), hasDiagnostics: Boolean(diagnostics) });
+          }
+        };
+      }
+
+      // Python is loaded on demand. Resolve the current stable Pyodide release once
+      // per worker, then use its matching runtime and package index.
+      function pythonWorkerMain() {
+        let python;
+        let runPython;
+        let formatPython;
+        const send = (type, data = {}) => self.postMessage({ type, ...data });
+        const fallbackVersion = '314.0.8';
+
+        async function loadPython() {
+          let version = fallbackVersion;
+          try {
+            const response = await fetch('https://registry.npmjs.org/pyodide/latest', {
+              cache: 'no-cache', signal: AbortSignal.timeout(10000),
+            });
+            if (!response.ok) throw new Error('Release lookup failed');
+            const release = await response.json();
+            if (/^\d+\.\d+\.\d+$/.test(release.version)) version = release.version;
+          } catch (error) {
+            // Use the verified stable release if the release registry is unavailable.
+          }
+          const indexURL = `https://cdn.jsdelivr.net/pyodide/v${version}/full/`;
+          const { loadPyodide } = await import(`${indexURL}pyodide.mjs`);
+          const runtime = await loadPyodide({ indexURL });
+          send('version', { version: runtime.runPython('import sys; ".".join(map(str, sys.version_info[:3]))') });
+          runtime.runPython(`
+import json
+import linecache
+import sys
+import traceback
+from pyodide.code import eval_code_async
+
+async def _notejs_run(source):
+    filename = "notejs-script.py"
+    streams = sys.stdin, sys.stdout, sys.stderr
+    linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
+    try:
+        result = await eval_code_async(source, {"__name__": "__main__", "__file__": filename}, filename=filename, dedent=False)
+        return json.dumps({"result": repr(result) if result is not None else None})
+    except SystemExit as exc:
+        code = exc.code
+        if code is None:
+            return json.dumps({"exitCode": 0})
+        if isinstance(code, int):
+            return json.dumps({"exitCode": int(code)})
+        print(code, file=streams[2])
+        return json.dumps({"exitCode": 1})
+    except BaseException as exc:
+        details = traceback.TracebackException.from_exception(exc)
+        frames = list(details.stack)
+        start = next((i for i, frame in enumerate(frames) if frame.filename == filename), len(frames))
+        details.stack = traceback.StackSummary.from_list(frames[start:])
+        locations = [{"line": frame.lineno, "column": (frame.colno or 0) + 1} for frame in frames if frame.filename == filename]
+        if isinstance(exc, SyntaxError) and exc.lineno:
+            locations.append({"line": exc.lineno, "column": exc.offset or 1})
+        return json.dumps({"error": "".join(details.format()), "locations": locations})
+    finally:
+        try:
+            streams[1].flush()
+            streams[2].flush()
+        finally:
+            sys.stdin, sys.stdout, sys.stderr = streams
+            linecache.cache.pop(filename, None)
+`);
+          runPython = runtime.globals.get('_notejs_run');
+          return runtime;
+        }
+
+        self.onmessage = async ({ data: { operation, code, input } }) => {
+          let phase = 'loading';
+          let output;
+          try {
+            python ||= await loadPython();
+            if (operation === 'format') {
+              phase = 'formatting';
+              send('formatting');
+              if (!formatPython) {
+                await python.loadPackage('micropip');
+                await python.runPythonAsync(`
+import micropip
+await micropip.install("black")
+import black
+
+def _notejs_format(source):
+    return black.format_str(source, mode=black.Mode())
+`);
+                formatPython = python.globals.get('_notejs_format');
+              }
+              send('formatted', { text: formatPython(code) });
+              return;
+            }
+            phase = 'packages';
+            send('packages');
+            try {
+              await python.loadPackagesFromImports(code, { messageCallback: () => {} });
+            } catch (error) {
+              // Let Python report syntax errors with their original source locations.
+              if (!/SyntaxError|IndentationError|TabError/.test(error.message || '')) throw error;
+            }
+            output = createWorkerOutput(send);
+            const bytes = new TextEncoder().encode(input);
+            let position = 0;
+            python.setStdin({ read(buffer) {
+              const chunk = bytes.subarray(position, position + buffer.length);
+              buffer.set(chunk);
+              position += chunk.length;
+              return chunk.length;
+            } });
+            python.setStdout({ write(buffer) { output.write('log', buffer); return buffer.length; } });
+            python.setStderr({ write(buffer) { output.write('error', buffer); return buffer.length; } });
+            phase = 'running';
+            send('running');
+            const result = JSON.parse(await runPython(code));
+            if (!output.hasOutput && result.result !== null && result.result !== undefined) {
+              output.write('log', new TextEncoder().encode(result.result + '\n'));
+            }
+            output.write('log', null);
+            output.write('error', null);
+            output.flush();
+            if (result.error) send('python-error', { text: result.error, locations: result.locations });
+            send('done', { exitCode: result.exitCode || 0 });
+          } catch (error) {
+            output?.flush();
+            send('failed', { phase, text: error.message || String(error) });
+          } finally {
+            if (output) {
+              python.setStdin({ stdin: () => null });
+              python.setStdout();
+              python.setStderr();
+            }
+          }
+        };
+      }
+
+      const workerFunctions = { c: cWorkerMain, python: pythonWorkerMain };
+      const programWorkers = new Map();
+      let workerTask = null;
+      const runLabel = `Run (${modKey}+Enter)`;
+
+      function finishWorkerRun(result = null) {
+        if (!workerTask) return;
+        clearTimeout(workerTask.timer);
+        workerTask.status?.remove();
+        workerTask.resolve(result);
+        workerTask = null;
+        runBtn.textContent = runLabel;
+      }
+
+      function stopWorkerRun(message = '') {
+        if (!workerTask) return;
+        const { language: workerLanguage, operation } = workerTask;
+        programWorkers.get(workerLanguage)?.terminate();
+        programWorkers.delete(workerLanguage);
+        finishWorkerRun();
+        if (message) {
+          if (operation === 'format') showToast(message, 'info');
+          else outputDiv.appendChild(formatOutput([message], 'warn'));
+        }
+      }
+
+      function setWorkerTimeout(ms, message) {
+        clearTimeout(workerTask.timer);
+        workerTask.timer = setTimeout(() => stopWorkerRun(message), ms);
+      }
+
+      function renderCDiagnostics(text) {
+        for (const line of text.trimEnd().split('\n')) {
+          const match = line.match(/(?:^|[\s/])main\.c:(\d+):(\d+):\s*(warning|error|fatal error|note):\s*(.*)/);
+          const div = formatOutput([match ? `${match[3]}: ${match[4]}` : line],
+            match?.[3] === 'warning' ? 'warn' : match?.[3] === 'note' || !match ? 'log' : 'error');
+          div.classList.add('program-output');
+          if (match) {
+            const row = Number(match[1]);
+            const column = Number(match[2]);
+            div.appendChild(makeDiagnosticBadge(row, column));
+          }
+          outputDiv.appendChild(div);
+        }
+      }
+
+      function makeDiagnosticBadge(row, column = 1) {
+        const badge = document.createElement('span');
+        badge.className = 'error-line-badge';
+        badge.textContent = `line ${row}:${column}`;
+        badge.setAttribute('data-line', row);
+        badge.setAttribute('data-col', column);
+        badge.title = `Click to jump to line ${row} in editor`;
+        badge.addEventListener('click', () => jumpToLine(row, column));
+        return badge;
+      }
+
+      function renderPythonError(text, locations = []) {
+        for (const line of text.trimEnd().split('\n')) {
+          const div = formatOutput([line], 'error');
+          div.classList.add('program-output');
+          const match = line.match(/File "notejs-script\.py", line (\d+)/);
+          if (match) {
+            const row = Number(match[1]);
+            const location = locations.find(item => item.line === row);
+            div.appendChild(makeDiagnosticBadge(row, location?.column || 1));
+          }
+          outputDiv.appendChild(div);
+        }
+      }
+
+      function appendProgramOutput(stream, text) {
+        const previous = outputDiv.lastElementChild;
+        if (previous?.dataset.stream === stream) {
+          previous.append(document.createTextNode(text));
+        } else {
+          const chunk = document.createElement('span');
+          chunk.className = `console-${stream} program-output`;
+          chunk.textContent = text;
+          chunk.dataset.stream = stream;
+          outputDiv.appendChild(chunk);
+        }
+        outputDiv.scrollTop = outputDiv.scrollHeight;
+      }
+
+      function getProgramWorker(workerLanguage) {
+        if (programWorkers.has(workerLanguage)) return programWorkers.get(workerLanguage);
+        // Keep both workers inline so index.html can be opened directly from disk.
+        const source = `${createWorkerOutput.toString()}\n(${workerFunctions[workerLanguage].toString()})()`;
+        let worker;
+        if (workerLanguage === 'python') {
+          // A data URL lets the module worker start even from a file:// page.
+          worker = new Worker(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`, { type: 'module' });
+        } else {
+          const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+          try { worker = new Worker(url); }
+          finally { URL.revokeObjectURL(url); }
+        }
+        programWorkers.set(workerLanguage, worker);
+        worker.onmessage = ({ data }) => {
+          if (!workerTask || workerTask.language !== workerLanguage || programWorkers.get(workerLanguage) !== worker) return;
+          const { operation, status } = workerTask;
+          if (data.type === 'version') {
+            languageSelect.querySelector('option[value="python"]').textContent = `Python ${data.version}`;
+          } else if (data.type === 'compiling') {
+            status.textContent = 'Compiling C…';
+            setWorkerTimeout(60000, 'C compilation timed out.');
+          } else if (data.type === 'packages') {
+            status.textContent = 'Preparing Python modules…';
+            setWorkerTimeout(180000, 'Python package loading timed out.');
+          } else if (data.type === 'formatting') {
+            showToast('Formatting Python…', 'info');
+            setWorkerTimeout(180000, 'Python formatting timed out.');
+          } else if (data.type === 'diagnostics') {
+            renderCDiagnostics(data.text);
+          } else if (data.type === 'python-error') {
+            renderPythonError(data.text, data.locations);
+          } else if (data.type === 'running') {
+            status.remove();
+            setWorkerTimeout(10000, 'Program stopped after 10 seconds.');
+          } else if (data.type === 'output') {
+            for (const chunk of data.chunks) appendProgramOutput(chunk.stream, chunk.text);
+          } else if (data.type === 'formatted') {
+            finishWorkerRun(data.text);
+          } else if (data.type === 'done') {
+            finishWorkerRun();
+            if (data.exitCode) outputDiv.appendChild(formatOutput([`Program exited with status ${data.exitCode}.`], 'error'));
+          } else if (data.type === 'failed') {
+            const label = workerLanguage === 'c' ? 'C' : 'Python';
+            if (data.phase === 'loading') {
+              stopWorkerRun();
+              const message = `Unable to load ${label}. Check your internet connection and try again. ${data.text}`;
+              if (operation === 'format') showToast(message, 'error');
+              else outputDiv.appendChild(formatOutput([message], 'error'));
+            } else {
+              finishWorkerRun();
+              if (operation === 'format') showToast('Python formatter error: ' + data.text, 'error');
+              else if (!data.hasDiagnostics || data.phase === 'running') {
+                const prefix = data.phase === 'compiling' ? 'Compiler' : data.phase === 'packages' ? 'Package' : 'Runtime';
+                outputDiv.appendChild(formatOutput([`${prefix} error: ${data.text}`], 'error'));
+              }
+            }
+          }
+        };
+        worker.onerror = (event) => {
+          if (programWorkers.get(workerLanguage) !== worker) return;
+          if (workerTask?.language !== workerLanguage) {
+            worker.terminate();
+            programWorkers.delete(workerLanguage);
+            return;
+          }
+          const operation = workerTask.operation;
+          stopWorkerRun();
+          const message = `${workerLanguage === 'c' ? 'C' : 'Python'} worker error: ${event.message || 'Unable to start the runtime.'}`;
+          if (operation === 'format') showToast(message, 'error');
+          else outputDiv.appendChild(formatOutput([message], 'error'));
+        };
+        return worker;
+      }
+
+      function startWorkerOperation(operation, code) {
+        if (workerTask) {
+          if (operation === 'run') stopWorkerRun(workerTask.operation === 'format' ? 'Formatting stopped.' : 'Program stopped.');
+          else showToast('Stop the current operation before formatting.', 'info');
+          return Promise.resolve(null);
+        }
+        const workerLanguage = language;
+        const label = workerLanguage === 'c' ? 'C compiler' : 'Python';
+        return new Promise(resolve => {
+          let status = null;
+          if (operation === 'run') {
+            outputDiv.innerHTML = '';
+            status = formatOutput([programWorkers.has(workerLanguage) ? `Preparing ${label}…` : `Loading ${label} (first run may take a moment)…`], 'log');
+            outputDiv.appendChild(status);
+          } else {
+            showToast('Loading Python formatter…', 'info');
+          }
+          workerTask = { language: workerLanguage, operation, status, resolve, timer: null };
+          runBtn.textContent = 'Stop';
+          setWorkerTimeout(180000, `${label} timed out. Try again.`);
+          try {
+            getProgramWorker(workerLanguage).postMessage({ operation, code, input: stdinInput.value });
+          } catch (error) {
+            stopWorkerRun();
+            const message = `Unable to start ${label}: ${error.message}`;
+            if (operation === 'format') showToast(message, 'error');
+            else outputDiv.appendChild(formatOutput([message], 'error'));
+          }
+        });
+      }
+
       function runCode() {
+        if (language !== 'javascript') return startWorkerOperation('run', getEditorContent());
         // Clear previous output
         outputDiv.innerHTML = '';
 
@@ -2803,6 +3458,7 @@ console.log(doubled);
 
       // Global keyboard shortcuts for Ctrl-Enter/Cmd-Enter, Save, Save As, Open, and Format
       document.addEventListener('keydown', function (event) {
+        if (event.defaultPrevented) return;
         const isCtrlOrCmd = event.ctrlKey || event.metaKey;
 
         if (isCtrlOrCmd && event.key === 'Enter') {
@@ -2884,11 +3540,7 @@ console.log(doubled);
           if (!file) return;
           try {
             const content = await file.text();
-            currentFileHandle = null;
-            currentFileName = file.name;
-            setEditorContent(content);
-            lastSavedContent = content;
-            setDirtyState(false);
+            if (!loadFileContent(file, content, null)) return;
             updateStatusText('Opened');
             showToast(`Opened ${file.name}`, 'success');
             if (isAutosaveEnabled) {
@@ -2900,6 +3552,15 @@ console.log(doubled);
           }
         });
       }
+
+      languageSelect.addEventListener('change', async () => {
+        const next = languageSelect.value;
+        if (isDirty && currentFileHandle && isAutosaveEnabled) await triggerAutosave();
+        if (!fileBusy) switchLanguage(next);
+        languageSelect.value = language;
+      });
+      updateLanguageUI();
+      setDirtyState(false);
 
       // Clear output button
       clearBtn.addEventListener('click', () => {
@@ -3055,11 +3716,11 @@ console.log(doubled);
       });
 
       // Run the code initially
-      setTimeout(runCode, 100); // Small delay to ensure editor is fully loaded
+      if (language === 'javascript') setTimeout(() => { if (language === 'javascript') runCode(); }, 100); // Small delay to ensure editor is fully loaded
 
       // Add confirmation dialog when user tries to quit with unsaved code
       window.onbeforeunload = function (e) {
-        if (isDirty) {
+        if (isDirty || Object.values(drafts).some(draft => draft.dirty)) {
           const confirmMessage =
             'You have unsaved changes in NoteJS. Are you sure you want to quit?';
           e.returnValue = confirmMessage;

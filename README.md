@@ -1,17 +1,20 @@
 # NoteJS
 
-A lightweight, single-file JavaScript scratchpad for quick code testing and experimentation.
+A lightweight, single-file JavaScript, C and Python scratchpad for quick code testing and experimentation.
 
 ## Overview
 
-NoteJS is a pure vanilla JavaScript scratchpad that provides a simple, distraction-free environment for testing code snippets.
+NoteJS is a scratchpad built with vanilla JavaScript that provides a simple, distraction-free environment for testing code snippets.
 It runs directly in the browser.
-The entire application is contained in a single HTML file with no dependencies, installation, or further setup required.
+The application is contained in a single HTML file. It loads the editor and optional C and Python toolchains from public CDNs without requiring installation or a local server.
 
 ## Features
 
-- **Single HTML File**: No installation, no dependencies, just open and use
-- **File Save & Open**: Open local JavaScript files, manually save changes with standard file operations (Save, Save As), and create new files
+- **Single HTML File**: No installation or server, just open and use
+- **Language Modes**: Switch between JavaScript, C and Python using the toolbar dropdown. Each mode retains its own working document while the page is open.
+- **C Compilation**: Compile C17 with Clang in WebAssembly and run the executable locally, including standard input, output, errors and compiler warnings.
+- **Python Execution**: Run CPython in WebAssembly using the latest stable Pyodide release, with standard input, output, tracebacks and Python packages.
+- **File Save & Open**: Open local JavaScript, C and Python files, manually save changes with standard file operations (Save, Save As), and create new files
 - **Autosave**: Automatic real-time saving to disk when a file is open, with a dedicated toolbar on/off toggle
 - **Two-Panel Layout**: Code editor on the left, console output on the right
 - **Syntax Highlighting**: Full syntax highlighting with customizable themes
@@ -32,24 +35,61 @@ The entire application is contained in a single HTML file with no dependencies, 
 NoteJS was created with a few key principles in mind:
 
 1. **Simplicity First**: No complex setup or configuration
-2. **Zero Dependencies**: Works offline, no external services required
+2. **No Installation**: Runs locally in the browser, loading editor and compiler assets as needed
 3. **Instant Feedback**: Run your code and see results immediately
 4. **Distraction-Free**: Focus on your code without unnecessary features
 5. **Cross-Platform**: Works on any device with a modern browser
 
 ## Usage
 
-1. Download the single HTML file (`note-js.html`). Nothing else needed.
+1. Download the single HTML file (`index.html`). Nothing else needs to be installed.
 2. Open it in any modern browser.
-3. Start writing JavaScript code in the left panel or open an existing file (`Open` button or `Ctrl+O`/`Cmd+O`).
+3. Select JavaScript, C or Python from the toolbar, then start writing in the left panel or open an existing file (`Open` button or `Ctrl+O`/`Cmd+O`).
 4. Save your work manually with `Save` (`Ctrl+S`/`Cmd+S`) or `Save As...` (`Ctrl+Shift+S`/`Cmd+Shift+S`).
 5. Enable `Autosave` in the toolbar to automatically save changes to your file as you type.
 6. Run the code with the Run button or `Ctrl+Enter`/`Cmd+Enter`.
 7. See the output in the right panel.
 
+## C Mode
+
+Select **C** in the toolbar. The editor starts with a working `main` function and uses C syntax highlighting, formatting, autocomplete and indentation. The Run button and existing keyboard shortcut compile and run your code in the right pane.
+
+For example, enter the following program and type `21` in the Standard input field before running.
+
+```c
+#include <stdio.h>
+
+int main(void) {
+  int number;
+  if (scanf("%d", &number) == 1) {
+    printf("Double: %d\n", number * 2);
+  }
+  return 0;
+}
+```
+
+The output is `Double: 42`. Input is supplied before each run, and ends at EOF. Compiler errors and warnings include clickable line and column badges. Use **Stop** to interrupt a running C program. Programs also stop after 10 seconds or 256 KB of output.
+
+C mode uses a real Clang compiler targeting WebAssembly (C17), with a browser WASI runtime and the C standard library. The first run downloads the toolchain from a CDN and may take a moment. Source code and stdin are processed locally in the browser. Standard console operations, arithmetic, pointers, arrays, structures, memory allocation and common library functions work within the browser sandbox. Native OS-specific APIs, host filesystem access and multi-file projects are outside the scope of the scratchpad.
+
+## Python Mode
+
+Select **Python** in the toolbar. Run standard Python scripts in the right pane, with Python syntax highlighting, autocomplete, four-space indentation, Black formatting and clickable traceback locations. The dropdown shows the actual Python version after the interpreter loads.
+
+For example, enter `Ada` in the Standard input field before running:
+
+```python
+name = input("What is your name? ")
+print(f"Hello, {name}!")
+```
+
+Python uses the latest stable browser-supported CPython release provided by [Pyodide](https://pyodide.org/). NoteJS checks for the current stable Pyodide release when starting the Python worker and uses a verified stable release if the release lookup is unavailable. The interpreter, optional packages and formatter are downloaded on demand, so the first run and first format operation may take a moment. The interpreter runs locally in the browser; input is supplied before each run and ends at EOF. Each run has a fresh script namespace. The standard library and supported Pyodide packages (such as NumPy) are available within the browser environment.
+
+Use **Stop** to interrupt a running program. As in C mode, execution is limited to 10 seconds and 256 KB of output. Native OS-specific Python modules and access to the host filesystem are outside the scope of the browser scratchpad.
+
 ## File Operations & Autosave
 
-- **Open File**: Open any `.js` or text file from your computer using the `Open` button or `Ctrl+O`/`Cmd+O`.
+- **Open File**: Open any `.js`, `.c`, `.h`, `.py`, or text file from your computer using the `Open` button or `Ctrl+O`/`Cmd+O`.
 - **Save File**: Save modifications directly to the current file with the `Save` button or `Ctrl+S`/`Cmd+S`. If no file is open, you will be prompted to choose a save destination.
 - **Save As**: Save your current code as a new file at any time using `Save As...` or `Ctrl+Shift+S`/`Cmd+Shift+S`.
 - **Autosave**: Toggle autosave on or off using the switch in the top toolbar. When turned on and a file is active, your changes are automatically saved to disk a second after you stop typing.
@@ -71,7 +111,7 @@ NoteJS offers several customization options:
   - **Monokai**: Classic warm high-contrast dark theme
   - **Nord**: Arctic cool bluish-gray palette
   - **Solarized**: Solarized Dark cyan/teal aesthetic
-  - **Tomorrow Night**: High-contrast pure black theme
+  - **Tomorrow Night**: High-contrast pure black theme (default)
   - **Ambiance**: Warm dark espresso/olive palette
   - **Eclipse**: Crisp clean light theme
   - **IntelliJ**: Modern light gray IntelliJ theme
@@ -95,7 +135,7 @@ NoteJS offers several customization options:
 
 ## Code Formatting & Live Auto-Indentation
 
-NoteJS includes a full JavaScript code formatter and live smart indentation:
+NoteJS includes JavaScript, C and Python code formatters and live smart indentation:
 
 - **Format Code**: Click the **✨ Format** button in the code pane or press `Shift+Alt+F` / `Cmd+Option+F` (or `Cmd+Shift+F` / `Ctrl+Alt+L`) to instantly format and beautify your code.
 - **Smart Live Auto-Indentation**:
@@ -103,7 +143,7 @@ NoteJS includes a full JavaScript code formatter and live smart indentation:
   - Pressing `Enter` after any block statement (`if`, `for`, `while`, `function`, `=>`) automatically indents the next line.
   - Electric delimiters: typing `}`, `]`, or `)` automatically aligns the line to its matching opening bracket.
 - **Indentation Controls**:
-  - `Tab`: Indent selection or insert soft 2-space tab.
+  - `Tab`: Indent selection or insert a soft tab (two spaces for JavaScript and C, four for Python).
   - `Shift+Tab`: Outdent / unindent selected lines.
 
 ## Error Reporting & Click-to-Jump Navigation
@@ -154,7 +194,7 @@ NoteJS embraces the philosophy that the best tools are the simplest ones.
 Inspired by the humble sticky note or scrap paper, NoteJS provides just enough functionality
 to be useful without the complexity and overhead of larger development environments.
 
-The entire application is built with vanilla JavaScript - no frameworks, no build systems, no package managers. This keeps the tool lightweight, portable, and focused on its core purpose: quickly testing code snippets.
+The application is built with vanilla JavaScript - no frameworks, no build systems, no package managers required to use it. This keeps the tool lightweight, portable, and focused on its core purpose: quickly testing code snippets.
 
 ## Future Plans
 
@@ -168,7 +208,7 @@ Future enhancements may include:
 - Wider choice of themes
 - Customizable keyboard shortcuts
 - Localization
-- Other language support (Python, Go, etc.)
+- Additional language support (Go, etc.)
 
 ## License
 
@@ -178,3 +218,5 @@ MIT License - feel free to use, modify, and distribute as you see fit.
 
 - Inspired by browser developer tools and the simplicity of paper notes
 - Uses [CodeMirror](https://codemirror.net/) for editor functionality (loaded via CDN)
+- Python mode uses [Pyodide](https://pyodide.org/) and the [Black formatter](https://black.readthedocs.io/).
+- C mode uses [YoWASP Clang](https://github.com/YoWASP/clang), [browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim), and [clang-format for WebAssembly](https://github.com/wasm-fmt/clang-format), loaded on demand via CDN.
